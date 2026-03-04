@@ -1,0 +1,52 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[BROWNFIELD-HOOK] Before modifying code: ensure the brownfield-enforcer agent has been consulted for this task. If not yet consulted, delegate to it now to search for existing patterns before writing new code. This is a mandatory check — do not skip it.'"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[MEMORY-HOOK] Code was modified. Update the brownfield-enforcer agent memory with: what was changed, whether it adapted an existing pattern or created new code, and any selectors/patterns that are now confirmed working.'"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[SESSION-END-HOOK] Session ending. Ensure all decisions, patterns, and current state have been saved to: (1) brownfield-enforcer memory, (2) Tasks file, (3) project CLAUDE.md if applicable.'"
+          }
+        ]
+      }
+    ]
+  },
+  "mcpServers": {
+    "code-memory": {
+      "command": "uvx",
+      "args": ["code-memory"],
+      "env": {
+        "EMBEDDING_MODEL": "BAAI/bge-small-en-v1.5"
+      }
+    }
+  }
+}
